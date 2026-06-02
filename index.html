@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MyOrganizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --c0: #FFFFFF;
+  --c1: #F7F7F6;
+  --c2: #EFEFED;
+  --c3: #E3E3E0;
+  --c4: #C8C8C4;
+  --c5: #9A9994;
+  --c6: #6B6A66;
+  --c7: #3A3A38;
+  --c8: #1C1C1B;
+  --acc: #2B2B29;
+  --red: #C0392B;
+  --red-s: #FDECEA;
+  --grn: #1A7A5A;
+  --grn-s: #E4F5EE;
+  --amb: #B87020;
+  --amb-s: #FEF3E0;
+  --sat: #4B4FA8;
+  --sat-s: #EEEFFE;
+  --sun: #C06010;
+  --sun-s: #FEF0E0;
+  --r: 10px;
+  --rs: 6px;
+
+  /* Animation speeds */
+  --t-fast: 0.15s;
+  --t-med: 0.25s;
+  --t-slow: 0.4s;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+[data-theme="dark"] {
+  --c0: #1C1C1E;
+  --c1: #2C2C2E;
+  --c2: #3A3A3C;
+  --c3: #48484A;
+  --c4: #636366;
+  --c5: #8E8E93;
+  --c6: #AEAEB2;
+  --c7: #C7C7CC;
+  --c8: #F2F2F7;
+  --acc: #E5E5EA;
+  --red: #FF6B6B;
+  --red-s: #3A1C1C;
+  --grn: #30D158;
+  --grn-s: #1A3A2A;
+  --amb: #FFD60A;
+  --amb-s: #3A3010;
+  --sat: #7C7FE0;
+  --sat-s: #1E1E3A;
+  --sun: #FF8C42;
+  --sun-s: #3A2010;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'Sarabun',sans-serif;background:var(--c1);color:var(--c8);font-size:15px;transition:background 0.3s var(--ease-smooth),color 0.3s var(--ease-smooth)}
+
+.shell{max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--c1);position:relative;overflow:hidden}
+
+/* ===== TOPBAR ===== */
+.topbar{background:var(--c0);border-bottom:1px solid var(--c3);padding:13px 16px 11px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+  transition:background 0.3s var(--ease-smooth),border-color 0.3s var(--ease-smooth)}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar h1{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px;font-weight:600;color:var(--c8);letter-spacing:0.2px;
+  transition:color 0.3s var(--ease-smooth)}
+.topbar-right{display:flex;align-items:center;gap:6px}
+.topbar-right button{background:none;border:1px solid var(--c3);color:var(--c6);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;
+  transition:background var(--t-fast) var(--ease-smooth), color var(--t-fast) var(--ease-smooth), border-color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.topbar-right button:hover{background:var(--c2);color:var(--c8)}
+.topbar-right button:active{transform:scale(0.88)}
+
+.topbar-profile{background:var(--sat-s)!important;color:var(--sat)!important;border-color:var(--sat)!important;opacity:0.85}
+.topbar-profile:active{opacity:1!important}
+
+/* Refresh spin */
+.topbar-refresh.spinning i{animation:spin 0.7s linear}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ===== CONTENT & PAGE TRANSITIONS ===== */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.page{display:none;padding-bottom:80px;opacity:0;transform:translateY(12px)}
+.page.active{display:block;animation:pageIn var(--t-med) var(--ease-out) forwards}
+@keyframes pageIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ===== TABBAR ===== */
+.tabbar{background:var(--c0);border-top:1px solid var(--c3);display:flex;padding-top:6px;padding-bottom:max(env(safe-area-inset-bottom), 8px);flex-shrink:0;z-index:50;position:relative;
+  transition:background 0.3s var(--ease-smooth)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;border:none;background:none;font-family:'Sarabun',sans-serif;
+  transition:transform var(--t-fast) var(--ease-spring)}
+.tab:active{transform:scale(0.9)}
+.tab i{font-size:20px;color:var(--c5);transition:color var(--t-med) var(--ease-smooth), transform var(--t-med) var(--ease-spring)}
+.tab span{font-size:10px;color:var(--c5);transition:color var(--t-med) var(--ease-smooth)}
+.tab.active i{color:var(--c8);transform:scale(1.1)}
+.tab.active span{color:var(--c8)}
+.tab-indicator{position:absolute;top:0;height:2px;background:var(--c8);border-radius:0 0 2px 2px;
+  transition:left 0.3s var(--ease-spring), background 0.3s var(--ease-smooth);width:33.33%}
+
+/* ===== SECTION HEADER ===== */
+.sec-hd{padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.sec-hd h2{font-family:'IBM Plex Sans Thai',sans-serif;font-size:15px;font-weight:500;color:var(--c8)}
+.sec-hd span{font-size:11px;color:var(--c5)}
+
+/* ===== ADD BUTTON ===== */
+.page-add-row{display:flex;gap:8px;padding:0 12px 0;margin-bottom:2px}
+.page-add-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--rs);border:none;background:var(--c8);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:500;color:var(--c0);cursor:pointer;
+  transition:opacity var(--t-fast), transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast)}
+.page-add-btn:hover{opacity:0.9;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.page-add-btn:active{opacity:0.8;transform:scale(0.97)}
+.page-add-btn i{font-size:16px;transition:transform var(--t-fast) var(--ease-spring)}
+.page-add-btn:hover i{transform:rotate(90deg)}
+
+/* ===== YEAR / Q CONTROLS ===== */
+.year-bar{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
+.year-bar label{font-size:12px;color:var(--c6)}
+.year-sel{border:1px solid var(--c3);border-radius:var(--rs);background:var(--c0);font-family:'Sarabun',sans-serif;font-size:13px;color:var(--c8);padding:5px 8px;outline:none;cursor:pointer;
+  transition:border-color var(--t-fast), color var(--t-fast), background var(--t-fast)}
+.year-sel:focus{border-color:var(--c7)}
+
+.q-scroll{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}
+.q-scroll::-webkit-scrollbar{display:none}
+.q-btn{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1px solid var(--c3);background:var(--c0);font-family:'Sarabun',sans-serif;font-size:12px;font-weight:500;color:var(--c6);cursor:pointer;
+  transition:background var(--t-fast) var(--ease-smooth), color var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--ease-spring);white-space:nowrap}
+.q-btn:hover{background:var(--c2);border-color:var(--c5)}
+.q-btn:active{transform:scale(0.94)}
+.q-btn.active{background:var(--c8);color:var(--c0);border-color:var(--c8)}
+
+.ctl-row{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
+.ctl-label{font-size:12px;color:var(--c6);margin-right:2px}
+.tog{padding:4px 10px;border-radius:20px;border:1px solid var(--c3);font-size:11px;font-weight:500;cursor:pointer;background:var(--c0);color:var(--c6);
+  transition:background var(--t-fast) var(--ease-smooth), color var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.tog:active{transform:scale(0.92)}
+.tog.on-sat{background:var(--sat-s);color:var(--sat);border-color:var(--sat)}
+.tog.on-sun{background:var(--sun-s);color:var(--sun);border-color:var(--sun)}
+
+/* ===== MONTH CARDS ===== */
+.months-stack{display:flex;flex-direction:column;gap:8px;padding:0 12px}
+.month-card{background:var(--c0);border-radius:var(--r);border:1px solid var(--c3);overflow:hidden;
+  animation:cardSlideIn var(--t-med) var(--ease-out) both;
+  transition:border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast)}
+.month-card:nth-child(1){animation-delay:0ms}
+.month-card:nth-child(2){animation-delay:60ms}
+.month-card:nth-child(3){animation-delay:120ms}
+@keyframes cardSlideIn{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.month-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;border-bottom:1px solid var(--c3)}
+.month-top-left{font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;font-weight:500;color:var(--c8)}
+.month-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mbadge{font-size:9px;padding:2px 6px;border-radius:8px;font-weight:500;
+  animation:badgePop var(--t-fast) var(--ease-spring) both}
+@keyframes badgePop{
+  from{opacity:0;transform:scale(0.6)}
+  to{opacity:1;transform:scale(1)}
+}
+.mbadge-hol{background:var(--red-s);color:var(--red)}
+.mbadge-pm{background:var(--grn-s);color:var(--grn)}
+.mbadge-note{background:var(--amb-s);color:var(--amb)}
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 8px 2px}
+.dow-cell{text-align:center;font-size:9px;font-weight:600;color:var(--c5);letter-spacing:0.3px}
+.dow-cell.h-sat{color:var(--sat)}
+.dow-cell.h-sun{color:var(--sun)}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;padding:0 8px 8px}
+
+/* ===== DAY CELLS ===== */
+.day{min-height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;position:relative;font-size:12px;color:var(--c7);
+  transition:background var(--t-fast) var(--ease-smooth), color var(--t-fast), transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast);
+  user-select:none}
+.day:hover:not(.empty){background:var(--c2);transform:scale(1.08);z-index:1;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+.day:active:not(.empty){transform:scale(0.88)}
+.day.empty{cursor:default;pointer-events:none}
+.day.sat-day{color:var(--sat)}
+.day.sun-day{color:var(--sun)}
+.day.sat-bg{background:var(--sat-s)}
+.day.sun-bg{background:var(--sun-s)}
+.day.d-hol{background:var(--red-s);color:var(--red);font-weight:600;border-radius:6px}
+.day.d-pm{background:var(--grn-s);color:var(--grn);font-weight:500}
+.day.d-note{background:var(--amb-s);color:var(--amb);font-weight:500}
+.day.d-today{background:var(--c8)!important;color:var(--c0)!important;font-weight:600;border-radius:50%!important;width:26px;height:26px;min-height:26px;margin:auto;
+  box-shadow:0 2px 8px rgba(0,0,0,0.25)!important}
+.dot-row{display:flex;gap:2px;margin-top:1px}
+.dot{width:3px;height:3px;border-radius:50%}
+.dot-hol{background:var(--red)}
+.dot-pm{background:var(--grn)}
+.dot-note{background:var(--amb)}
+
+/* ===== LEGEND ===== */
+.legend-row{display:flex;gap:10px;flex-wrap:wrap;padding:8px 16px 0}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--c6)}
+.leg-sq{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ===== ADD BTNS (calendar) ===== */
+.add-btns{display:flex;gap:8px;padding:10px 12px 0}
+.add-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border-radius:var(--rs);border:1px dashed var(--c4);background:var(--c0);font-family:'Sarabun',sans-serif;font-size:11px;font-weight:500;cursor:pointer;
+  transition:background var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast);color:var(--c6)}
+.add-btn:hover{background:var(--c2);border-style:solid}
+.add-btn:active{transform:scale(0.95)}
+.add-btn.btn-hol{color:var(--red);border-color:rgba(192,57,43,0.3)}
+.add-btn.btn-hol:hover{background:var(--red-s)}
+.add-btn.btn-pm{color:var(--grn);border-color:rgba(26,122,90,0.3)}
+.add-btn.btn-pm:hover{background:var(--grn-s)}
+.add-btn.btn-note{color:var(--amb);border-color:rgba(184,112,32,0.3)}
+.add-btn.btn-note:hover{background:var(--amb-s)}
+.add-btn i{font-size:14px;transition:transform var(--t-fast) var(--ease-spring)}
+.add-btn:hover i{transform:rotate(90deg)}
+
+/* ===== EVENT LIST ===== */
+.event-list{padding:8px 12px 0;display:flex;flex-direction:column;gap:5px}
+.event-item{background:var(--c0);border-radius:var(--rs);border:1px solid var(--c3);padding:9px 11px;display:flex;align-items:center;gap:9px;
+  animation:itemFadeIn var(--t-med) var(--ease-out) both;
+  transition:transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast), border-color var(--t-fast), background var(--t-fast)}
+.event-item:hover{transform:translateX(3px);box-shadow:0 2px 8px rgba(0,0,0,0.07);border-color:var(--c4)}
+@keyframes itemFadeIn{
+  from{opacity:0;transform:translateX(-12px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.event-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  transition:transform var(--t-fast) var(--ease-spring)}
+.event-item:hover .event-icon{transform:scale(1.1)}
+.ei-hol{background:var(--red-s);color:var(--red)}
+.ei-pm{background:var(--grn-s);color:var(--grn)}
+.ei-note{background:var(--amb-s);color:var(--amb)}
+.event-info{flex:1;min-width:0}
+.event-name{font-size:13px;font-weight:500;color:var(--c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-date{font-size:11px;color:var(--c5);margin-top:1px}
+.event-del{width:26px;height:26px;border-radius:5px;border:none;background:var(--c2);color:var(--c5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.event-del:hover{background:var(--red-s);color:var(--red)}
+.event-del:active{transform:scale(0.85)}
+
+/* ===== SEARCH ===== */
+.search-box{display:flex;align-items:center;gap:8px;margin:0 12px 10px;padding:9px 12px;background:var(--c0);border-radius:var(--rs);border:1px solid var(--c3);
+  transition:border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast)}
+.search-box:focus-within{border-color:var(--c7);box-shadow:0 0 0 3px rgba(28,28,27,0.06)}
+.search-box i{font-size:15px;color:var(--c5)}
+.search-box input{border:none;background:none;outline:none;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--c8);flex:1;width:100%}
+.search-box input::placeholder{color:var(--c5)}
+
+/* ===== CAT TABS ===== */
+.cat-scroll{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-btn{flex-shrink:0;padding:5px 11px;border-radius:20px;border:1px solid var(--c3);background:var(--c0);font-family:'Sarabun',sans-serif;font-size:12px;color:var(--c6);cursor:pointer;
+  transition:background var(--t-fast), color var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.cat-btn:active{transform:scale(0.92)}
+.cat-btn.active{background:var(--c8);color:var(--c0);border-color:var(--c8)}
+
+/* ===== URL CARDS ===== */
+.url-list{display:flex;flex-direction:column;gap:6px;padding:0 12px}
+.url-card{background:var(--c0);border-radius:var(--r);border:1px solid var(--c3);padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  animation:itemFadeIn var(--t-med) var(--ease-out) both;
+  transition:transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast), border-color var(--t-fast), background var(--t-fast)}
+.url-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.08);border-color:var(--c4)}
+.url-card:active{transform:scale(0.98) translateY(0)}
+.url-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+  transition:transform var(--t-fast) var(--ease-spring)}
+.url-card:hover .url-ico{transform:scale(1.08) rotate(-3deg)}
+.ico-imp{background:var(--c2);color:var(--c7)}
+.ico-yt{background:var(--red-s);color:var(--red)}
+.ico-gen{background:var(--c2);color:var(--c6)}
+.url-info{flex:1;min-width:0}
+.url-name{font-size:13px;font-weight:500;color:var(--c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url-href{font-size:11px;color:var(--c5);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url-tag{font-size:10px;padding:3px 7px;border-radius:8px;flex-shrink:0}
+.tag-imp{background:var(--c2);color:var(--c7)}
+.tag-yt{background:var(--red-s);color:var(--red)}
+.tag-gen{background:var(--c2);color:var(--c6)}
+.url-del{width:28px;height:28px;border-radius:5px;border:none;background:var(--c2);color:var(--c5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.url-del:hover{background:var(--red-s);color:var(--red)}
+.url-del:active{transform:scale(0.82)}
+
+/* ===== PASSWORD ===== */
+.pw-cats{display:flex;gap:6px;padding:0 12px 10px}
+.pw-cat{flex:1;text-align:center;padding:9px 4px;border-radius:var(--rs);border:1px solid var(--c3);background:var(--c0);cursor:pointer;
+  transition:all var(--t-fast) var(--ease-smooth), transform var(--t-fast) var(--ease-spring)}
+.pw-cat:active{transform:scale(0.94)}
+.pw-cat i{font-size:20px;color:var(--c5);display:block;margin-bottom:3px;transition:color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.pw-cat span{font-size:10px;color:var(--c6);transition:color var(--t-fast)}
+.pw-cat.active{border-color:var(--c8);background:var(--c2)}
+.pw-cat.active i{color:var(--c8);transform:scale(1.15)}
+.pw-cat.active span{color:var(--c8)}
+.pw-list{display:flex;flex-direction:column;gap:6px;padding:0 12px}
+.pw-item{background:var(--c0);border-radius:var(--r);border:1px solid var(--c3);padding:11px 13px;
+  animation:itemFadeIn var(--t-med) var(--ease-out) both;
+  transition:transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast), border-color var(--t-fast), background var(--t-fast)}
+.pw-item:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.pw-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px}
+.pw-site{font-size:13px;font-weight:500;color:var(--c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.pw-user{font-size:11px;color:var(--c5);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.pw-tag{font-size:9px;padding:3px 7px;border-radius:8px;flex-shrink:0}
+.ptag-per{background:var(--c2);color:var(--c7)}
+.ptag-com{background:var(--grn-s);color:var(--grn)}
+.ptag-fam{background:var(--amb-s);color:var(--amb)}
+.pw-bottom{display:flex;align-items:center;justify-content:space-between}
+.pw-dots{font-size:20px;letter-spacing:2px;color:var(--c5);flex:1}
+.pw-reveal{font-size:13px;color:var(--c7);font-family:monospace;flex:1;word-break:break-all;display:none;
+  animation:revealIn var(--t-fast) var(--ease-spring)}
+@keyframes revealIn{
+  from{opacity:0;transform:scale(0.92)}
+  to{opacity:1;transform:scale(1)}
+}
+.pw-actions{display:flex;gap:5px;flex-shrink:0}
+.pw-act{width:30px;height:30px;border-radius:6px;border:1px solid var(--c3);background:var(--c1);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--c6);
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.pw-act:hover{background:var(--c3);color:var(--c8)}
+.pw-act:active{transform:scale(0.84)}
+.pw-bar{height:2px;border-radius:2px;margin-top:9px;background:var(--c3);overflow:hidden}
+.pw-fill{height:100%;border-radius:2px;transition:width 0.5s var(--ease-smooth)}
+.str-weak{width:30%;background:var(--red)}
+.str-med{width:60%;background:var(--amb)}
+.str-strong{width:90%;background:var(--grn)}
+
+/* ===== PERSONAL INFO SHEET ===== */
+.info-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:200;display:none;align-items:flex-end;justify-content:center;
+  transition:background var(--t-med) var(--ease-smooth);backdrop-filter:blur(0px); pointer-events:none;}
+.info-overlay.open{display:flex;background:rgba(0,0,0,0.4);backdrop-filter:blur(2px); pointer-events:auto;}
+.info-sheet{background:var(--c0);border-radius:16px 16px 0 0;width:100%;padding:18px 0;padding-bottom:max(18px,env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform var(--t-slow) var(--ease-spring)}
+.info-overlay.open .info-sheet{transform:translateY(0)}
+.info-handle{width:32px;height:3px;background:var(--c3);border-radius:2px;margin:0 auto 14px}
+.info-head{padding:0 16px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--c3)}
+.info-head h2{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px;font-weight:600;color:var(--c8)}
+.info-edit-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--c3);background:var(--c1);font-family:'Sarabun',sans-serif;font-size:12px;font-weight:500;color:var(--c7);cursor:pointer;
+  transition:all var(--t-fast) var(--ease-smooth), transform var(--t-fast) var(--ease-spring)}
+.info-edit-btn:active{transform:scale(0.92)}
+.info-edit-btn.editing{background:var(--c8);color:var(--c0);border-color:var(--c8)}
+
+.info-section{padding:12px 16px 0}
+.info-section-title{font-family:'IBM Plex Sans Thai',sans-serif;font-size:11px;font-weight:600;color:var(--c5);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:8px}
+.info-card{background:var(--c1);border-radius:var(--r);border:1px solid var(--c3);overflow:hidden;margin-bottom:12px; transition:background var(--t-fast), border-color var(--t-fast)}
+.info-row{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--c3);gap:10px;min-height:44px;
+  transition:background var(--t-fast)}
+.info-row:last-child{border-bottom:none}
+.info-row:hover{background:var(--c2)}
+.info-row-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  transition:transform var(--t-fast) var(--ease-spring)}
+.info-row:hover .info-row-icon{transform:scale(1.1)}
+.iico-blue{background:var(--sat-s);color:var(--sat)}
+.iico-grn{background:var(--grn-s);color:var(--grn)}
+.iico-amb{background:var(--amb-s);color:var(--amb)}
+.iico-red{background:var(--red-s);color:var(--red)}
+.iico-gray{background:var(--c2);color:var(--c6)}
+.info-row-body{flex:1;min-width:0}
+.info-row-label{font-size:11px;color:var(--c5);margin-bottom:1px}
+.info-row-value{font-size:13px;font-weight:500;color:var(--c8);word-break:break-all}
+.info-row-value.mono{font-family:monospace;letter-spacing:0.5px}
+.info-row-value.masked{letter-spacing:3px;color:var(--c5);font-size:16px}
+.info-row-actions{display:flex;gap:4px;flex-shrink:0}
+.info-act{width:28px;height:28px;border-radius:6px;border:1px solid var(--c3);background:var(--c0);color:var(--c6);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.info-act:hover{background:var(--c3);color:var(--c8)}
+.info-act:active{transform:scale(0.84)}
+
+.info-row-edit{display:none;flex:1}
+.info-row-edit input,.info-row-edit textarea{width:100%;border:1px solid var(--c3);border-radius:var(--rs);background:var(--c0);font-family:'Sarabun',sans-serif;font-size:13px;color:var(--c8);padding:7px 9px;outline:none;
+  transition:border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);-webkit-appearance:none}
+.info-row-edit input:focus,.info-row-edit textarea:focus{border-color:var(--c7);box-shadow:0 0 0 3px rgba(28,28,27,0.06)}
+.info-row-edit textarea{resize:none;height:64px}
+
+/* ===== BANK CARDS ===== */
+.bank-list{display:flex;flex-direction:column;gap:6px;padding:0 16px;margin-bottom:12px}
+.bank-card{background:var(--c0);border-radius:var(--r);border:1px solid var(--c3);padding:11px 13px;display:flex;align-items:center;gap:10px;
+  animation:itemFadeIn var(--t-med) var(--ease-out) both;
+  transition:transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast), background var(--t-fast)}
+.bank-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.bank-ico{width:34px;height:34px;border-radius:8px;background:var(--sat-s);color:var(--sat);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+  transition:transform var(--t-fast) var(--ease-spring)}
+.bank-card:hover .bank-ico{transform:rotate(-5deg) scale(1.08)}
+.bank-info{flex:1;min-width:0}
+.bank-name{font-size:13px;font-weight:500;color:var(--c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bank-num{font-size:12px;color:var(--c5);font-family:monospace;letter-spacing:0.5px;margin-top:2px}
+.bank-type{font-size:9px;padding:2px 6px;border-radius:8px;margin-top:3px;display:inline-block}
+.btype-saving{background:var(--grn-s);color:var(--grn)}
+.btype-credit{background:var(--red-s);color:var(--red)}
+.btype-current{background:var(--sat-s);color:var(--sat)}
+.bank-acts{display:flex;gap:4px;flex-shrink:0}
+.bank-act{width:28px;height:28px;border-radius:6px;border:1px solid var(--c3);background:var(--c1);color:var(--c6);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.bank-act:hover{background:var(--c3);color:var(--c8)}
+.bank-act:active{transform:scale(0.84)}
+
+.add-bank-btn{margin:0 16px 14px;padding:9px;border-radius:var(--rs);border:1px dashed var(--c4);background:var(--c0);font-family:'Sarabun',sans-serif;font-size:12px;color:var(--c6);cursor:pointer;width:calc(100% - 32px);display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:background var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.add-bank-btn:hover{background:var(--c2);border-style:solid}
+.add-bank-btn:active{transform:scale(0.97)}
+.add-bank-btn i{font-size:14px;transition:transform var(--t-fast) var(--ease-spring)}
+.add-bank-btn:hover i{transform:rotate(90deg)}
+
+/* ===== BANK MODAL ===== */
+.bank-modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:310;display:none;align-items:flex-end;justify-content:center;
+  transition:background var(--t-med);border-radius:16px 16px 0 0; pointer-events:none;}
+.bank-modal-overlay.open{display:flex;background:rgba(0,0,0,0.45);backdrop-filter:blur(1px); pointer-events:auto;}
+.bank-modal-sheet{background:var(--c0);border-radius:16px 16px 0 0;width:100%;padding:18px 16px;padding-bottom:max(18px,env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform var(--t-slow) var(--ease-spring)}
+.bank-modal-overlay.open .bank-modal-sheet{transform:translateY(0)}
+.bank-modal-title{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px;font-weight:500;margin-bottom:14px;color:var(--c8)}
+
+/* ===== DAY MODAL ===== */
+.day-modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:100;display:none;align-items:flex-end;justify-content:center;
+  transition:background var(--t-med);backdrop-filter:blur(0px); pointer-events:none;}
+.day-modal-overlay.open{display:flex;background:rgba(0,0,0,0.4);backdrop-filter:blur(2px); pointer-events:auto;}
+.day-modal-sheet{background:var(--c0);border-radius:16px 16px 0 0;width:100%;padding:18px 16px;padding-bottom:max(18px,env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform var(--t-slow) var(--ease-spring)}
+.day-modal-overlay.open .day-modal-sheet{transform:translateY(0)}
+.day-modal-date{font-family:'IBM Plex Sans Thai',sans-serif;font-size:18px;font-weight:600;color:var(--c8);margin-bottom:4px}
+.day-modal-sub{font-size:12px;color:var(--c5);margin-bottom:14px}
+.day-type-row{display:flex;gap:7px;margin-bottom:13px}
+.day-type-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:var(--rs);border:2px solid var(--c3);background:var(--c1);cursor:pointer;
+  transition:all var(--t-fast) var(--ease-smooth), transform var(--t-fast) var(--ease-spring);font-family:'Sarabun',sans-serif}
+.day-type-btn:hover{border-color:var(--c5);background:var(--c2)}
+.day-type-btn:active{transform:scale(0.94)}
+.day-type-btn i{font-size:20px;color:var(--c5);transition:color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.day-type-btn:hover i{transform:scale(1.15)}
+.day-type-btn span{font-size:11px;font-weight:500;color:var(--c6);transition:color var(--t-fast)}
+.day-type-btn.sel-hol{border-color:var(--red);background:var(--red-s)}
+.day-type-btn.sel-hol i{color:var(--red);animation:iconBounce 0.3s var(--ease-spring)}
+.day-type-btn.sel-hol span{color:var(--red)}
+.day-type-btn.sel-pm{border-color:var(--grn);background:var(--grn-s)}
+.day-type-btn.sel-pm i{color:var(--grn);animation:iconBounce 0.3s var(--ease-spring)}
+.day-type-btn.sel-pm span{color:var(--grn)}
+.day-type-btn.sel-note{border-color:var(--amb);background:var(--amb-s)}
+.day-type-btn.sel-note i{color:var(--amb);animation:iconBounce 0.3s var(--ease-spring)}
+.day-type-btn.sel-note span{color:var(--amb)}
+@keyframes iconBounce{
+  0%{transform:scale(0.7)}
+  60%{transform:scale(1.25)}
+  100%{transform:scale(1)}
+}
+
+.day-existing{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.day-ex-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--rs);background:var(--c1);border:1px solid var(--c3);
+  animation:itemFadeIn var(--t-fast) var(--ease-out) both}
+.day-ex-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.day-ex-label{flex:1;font-size:13px;color:var(--c7)}
+.day-ex-del{width:24px;height:24px;border-radius:5px;border:none;background:var(--c2);color:var(--c5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.day-ex-del:hover{background:var(--red-s);color:var(--red)}
+.day-ex-del:active{transform:scale(0.82)}
+
+/* ===== FORM LABEL SLIDE-IN ===== */
+#dm-label-group{transition:opacity var(--t-med), transform var(--t-med) var(--ease-out)}
+#dm-label-group[style*="display:none"],#dm-label-group[style*="display: none"]{opacity:0;transform:translateY(8px);pointer-events:none}
+#dm-label-group[style*="display:block"],#dm-label-group[style*="display: block"]{opacity:1;transform:translateY(0);pointer-events:auto;}
+
+/* ===== SYNC PANEL ===== */
+.sync-panel{margin:10px 12px 0;background:var(--c0);border-radius:var(--r);border:1px solid var(--c3);overflow:hidden; transition:background var(--t-fast), border-color var(--t-fast)}
+.sync-head{padding:12px 14px;border-bottom:1px solid var(--c3);display:flex;align-items:center;gap:8px}
+.sync-head i{font-size:16px;color:var(--c6)}
+.sync-head-text h3{font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;font-weight:500;color:var(--c8)}
+.sync-head-text p{font-size:11px;color:var(--c5);margin-top:1px}
+.sync-actions{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.sync-btn{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--rs);border:1px solid var(--c3);background:var(--c1);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:500;color:var(--c7);cursor:pointer;
+  transition:all var(--t-fast) var(--ease-smooth), transform var(--t-fast) var(--ease-spring);text-align:left}
+.sync-btn:hover{box-shadow:0 2px 8px rgba(0,0,0,0.08);transform:translateY(-1px)}
+.sync-btn:active{opacity:0.8;transform:scale(0.98)}
+.sync-btn i{font-size:18px;flex-shrink:0;transition:transform var(--t-fast) var(--ease-spring)}
+.sync-btn:hover i{transform:scale(1.15)}
+.sync-btn-exp{color:var(--grn);border-color:rgba(26,122,90,0.3);background:var(--grn-s)}
+.sync-btn-imp{color:var(--sat);border-color:rgba(75,79,168,0.3);background:var(--sat-s)}
+.sync-btn-text{flex:1}
+.sync-btn-sub{font-size:11px;font-weight:400;color:inherit;opacity:0.7;display:block;margin-top:1px}
+.sync-info{padding:10px 14px 12px;display:flex;align-items:center;gap:6px;border-top:1px solid var(--c3)}
+.sync-info i{font-size:12px;color:var(--c5)}
+.sync-info span{font-size:11px;color:var(--c5);line-height:1.4}
+
+/* ===== GENERAL MODAL ===== */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:100;display:none;align-items:flex-end;justify-content:center;
+  transition:background var(--t-med);backdrop-filter:blur(0px); pointer-events:none;}
+.modal-overlay.open{display:flex;background:rgba(0,0,0,0.4);backdrop-filter:blur(2px); pointer-events:auto;}
+.modal-sheet{background:var(--c0);border-radius:16px 16px 0 0;width:100%;padding:18px 16px;padding-bottom:max(18px, env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform var(--t-slow) var(--ease-spring)}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:32px;height:3px;background:var(--c3);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px;font-weight:500;margin-bottom:14px;color:var(--c8)}
+.form-label{font-size:12px;color:var(--c6);margin-bottom:4px;font-weight:500}
+.form-group{margin-bottom:11px;
+  animation:itemFadeIn var(--t-med) var(--ease-out) both}
+.form-group:nth-child(1){animation-delay:0ms}
+.form-group:nth-child(2){animation-delay:40ms}
+.form-group:nth-child(3){animation-delay:80ms}
+.form-group:nth-child(4){animation-delay:120ms}
+.form-control{width:100%;padding:9px 11px;border-radius:var(--rs);border:1px solid var(--c3);background:var(--c1);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--c8);outline:none;
+  transition:border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);-webkit-appearance:none}
+.form-control:focus{border-color:var(--c7);box-shadow:0 0 0 3px rgba(28,28,27,0.06);background:var(--c0)}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.btn-cancel{flex:1;padding:10px;border-radius:var(--rs);border:1px solid var(--c3);background:var(--c1);font-family:'Sarabun',sans-serif;font-size:13px;color:var(--c6);cursor:pointer;
+  transition:background var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.btn-cancel:hover{background:var(--c2)}
+.btn-cancel:active{transform:scale(0.96)}
+.btn-save{flex:2;padding:10px;border-radius:var(--rs);border:none;background:var(--c8);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;color:var(--c0);cursor:pointer;
+  transition:opacity var(--t-fast), transform var(--t-fast) var(--ease-spring), box-shadow var(--t-fast)}
+.btn-save:hover{opacity:0.9;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.btn-save:active{opacity:0.8;transform:scale(0.96)}
+
+/* ===== CUSTOM CONFIRM MODAL ===== */
+.confirm-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:400;display:none;align-items:center;justify-content:center;
+  transition:background var(--t-med);backdrop-filter:blur(0px); pointer-events:none;}
+.confirm-overlay.open{display:flex;background:rgba(0,0,0,0.45);backdrop-filter:blur(2px); pointer-events:auto;}
+.confirm-box{background:var(--c0);border-radius:16px;width:300px;padding:20px;text-align:center;
+  transform:scale(0.9);opacity:0;transition:transform var(--t-spring) var(--ease-spring), opacity var(--t-fast)}
+.confirm-overlay.open .confirm-box{transform:scale(1);opacity:1}
+.confirm-icon{font-size:36px;color:var(--red);margin-bottom:12px}
+.confirm-title{font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px;font-weight:600;color:var(--c8);margin-bottom:8px}
+.confirm-msg{font-size:13px;color:var(--c6);margin-bottom:20px;line-height:1.4}
+.confirm-actions{display:flex;gap:10px}
+.confirm-btn{flex:1;padding:10px;border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;
+  transition:opacity var(--t-fast), transform var(--t-fast) var(--ease-spring)}
+.confirm-btn:active{transform:scale(0.95)}
+.confirm-btn-cancel{background:var(--c2);color:var(--c7);border:none}
+.confirm-btn-danger{background:var(--red);color:#fff;border:none}
+
+/* ===== TOAST ===== */
+.toast{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom, 0px) + 10px);left:50%;transform:translateX(-50%) translateY(16px) scale(0.92);background:var(--c8);color:var(--c0);font-size:13px;padding:7px 16px;border-radius:20px;opacity:0;z-index:300;pointer-events:none;
+  transition:opacity 0.2s var(--ease-smooth), transform 0.25s var(--ease-spring);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:36px 20px;color:var(--c5);
+  animation:itemFadeIn var(--t-med) var(--ease-out) both}
+.empty-state i{font-size:36px;display:block;margin-bottom:8px;opacity:0.35}
+.empty-state p{font-size:13px}
+
+#import-file-input{display:none}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>MyOrganizer</h1>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-profile" onclick="openInfoSheet()" title="ข้อมูลส่วนตัว"><i class="ti ti-id-badge"></i></button>
+      <button onclick="toggleTheme()" title="เปลี่ยนโหมด"><i class="ti ti-moon" id="theme-icon"></i></button>
+      <button class="topbar-refresh" id="refresh-btn" onclick="refreshCurrentPage()" title="รีเฟรช"><i class="ti ti-refresh" id="refresh-icon"></i></button>
+      <button onclick="openSyncModal()" title="ซิงค์ข้อมูล"><i class="ti ti-cloud"></i></button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE: CALENDAR -->
+    <div class="page active" id="page-cal">
+      <div class="sec-hd">
+        <h2>ปฏิทินรายไตรมาส</h2>
+        <span id="year-label"></span>
+      </div>
+      <div class="year-bar">
+        <label>ปี พ.ศ.</label>
+        <select class="year-sel" id="year-sel" onchange="onYearChange()"></select>
+      </div>
+      <div class="q-scroll">
+        <div class="q-btn" onclick="setQ(0,this)">Q1 ม.ค.–มี.ค.</div>
+        <div class="q-btn" onclick="setQ(1,this)">Q2 เม.ย.–มิ.ย.</div>
+        <div class="q-btn" onclick="setQ(2,this)">Q3 ก.ค.–ก.ย.</div>
+        <div class="q-btn" onclick="setQ(3,this)">Q4 ต.ค.–ธ.ค.</div>
+      </div>
+      <div class="ctl-row">
+        <span class="ctl-label">วันหยุด:</span>
+        <div class="tog on-sat" id="tog-sat" onclick="toggleOff('sat')">เสาร์</div>
+        <div class="tog on-sun" id="tog-sun" onclick="toggleOff('sun')">อาทิตย์</div>
+      </div>
+      <div class="months-stack" id="months-wrap"></div>
+      <div class="legend-row">
+        <div class="leg"><div class="leg-sq" style="background:var(--sat-s);border:1px solid var(--sat)"></div>เสาร์</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--sun-s);border:1px solid var(--sun)"></div>อาทิตย์</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--red-s);border:1px solid var(--red)"></div>หยุดบริษัท</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--grn-s);border:1px solid var(--grn)"></div>PM</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--amb-s);border:1px solid var(--amb)"></div>บันทึก</div>
+        <div class="leg"><div class="leg-sq" style="background:var(--c8);border-radius:50%"></div>วันนี้</div>
+      </div>
+      <div class="add-btns">
+        <button class="add-btn btn-hol" onclick="openModal('holiday')"><i class="ti ti-building"></i>+ หยุดบริษัท</button>
+        <button class="add-btn btn-pm" onclick="openModal('pm')"><i class="ti ti-tool"></i>+ PM</button>
+        <button class="add-btn btn-note" onclick="openModal('note')"><i class="ti ti-notes"></i>+ บันทึก</button>
+      </div>
+      <div class="sec-hd" style="margin-top:10px">
+        <h2>รายการทั้งหมด</h2>
+        <span id="event-total">0 รายการ</span>
+      </div>
+      <div class="event-list" id="event-list"></div>
+      <div style="height:10px"></div>
+    </div>
+
+    <!-- PAGE: URL -->
+    <div class="page" id="page-url">
+      <div class="sec-hd">
+        <h2>บันทึก URL</h2>
+        <span id="url-total">0 ลิงค์</span>
+      </div>
+      <div class="page-add-row" style="margin-bottom:10px">
+        <button class="page-add-btn" onclick="openModal('url')" style="flex:1">
+          <i class="ti ti-plus"></i> เพิ่มลิงค์ URL
+        </button>
+      </div>
+      <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="ค้นหาลิงค์..." id="url-search" oninput="renderUrls()">
+      </div>
+      <div class="cat-scroll">
+        <div class="cat-btn active" onclick="filterUrl('all',this)">ทั้งหมด</div>
+        <div class="cat-btn" onclick="filterUrl('imp',this)">สำคัญ</div>
+        <div class="cat-btn" onclick="filterUrl('yt',this)">YouTube</div>
+        <div class="cat-btn" onclick="filterUrl('gen',this)">ทั่วไป</div>
+      </div>
+      <div class="url-list" id="url-list"></div>
+      <div style="height:10px"></div>
+    </div>
+
+    <!-- PAGE: PASSWORDS -->
+    <div class="page" id="page-pw">
+      <div class="sec-hd">
+        <h2>รหัสผ่าน</h2>
+        <span style="font-size:11px;color:var(--grn);display:flex;align-items:center;gap:3px"><i class="ti ti-lock" style="font-size:13px"></i>ปลอดภัย</span>
+      </div>
+      <div class="page-add-row" style="margin-bottom:10px">
+        <button class="page-add-btn" onclick="openModal('pw')" style="flex:1">
+          <i class="ti ti-plus"></i> เพิ่มรหัสผ่าน
+        </button>
+      </div>
+      <div class="pw-cats">
+        <div class="pw-cat active" onclick="filterPw('all',this)"><i class="ti ti-layout-grid"></i><span>ทั้งหมด</span></div>
+        <div class="pw-cat" onclick="filterPw('personal',this)"><i class="ti ti-user"></i><span>ส่วนตัว</span></div>
+        <div class="pw-cat" onclick="filterPw('company',this)"><i class="ti ti-building"></i><span>บริษัท</span></div>
+        <div class="pw-cat" onclick="filterPw('family',this)"><i class="ti ti-home-heart"></i><span>ครอบครัว</span></div>
+      </div>
+      <div class="pw-list" id="pw-list"></div>
+      <div style="height:10px"></div>
+    </div>
+
+  </div>
+
+  <!-- TABBAR -->
+  <div class="tabbar">
+    <div class="tab-indicator" id="tab-indicator"></div>
+    <button class="tab active" id="tab-cal" onclick="switchTab('cal')">
+      <i class="ti ti-calendar"></i><span>ปฏิทิน</span>
+    </button>
+    <button class="tab" id="tab-url" onclick="switchTab('url')">
+      <i class="ti ti-link"></i><span>URL</span>
+    </button>
+    <button class="tab" id="tab-pw" onclick="switchTab('pw')">
+      <i class="ti ti-lock"></i><span>รหัสผ่าน</span>
+    </button>
+  </div>
+
+  <!-- PERSONAL INFO SHEET -->
+  <div class="info-overlay" id="info-overlay" onclick="handleInfoOverlayClick(event)">
+    <div class="info-sheet" id="info-sheet">
+      <div class="info-handle"></div>
+      <div class="info-head">
+        <h2>ข้อมูลส่วนตัว</h2>
+        <button class="info-edit-btn" id="info-edit-btn" onclick="toggleInfoEdit()">แก้ไข</button>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">ข้อมูลทั่วไป</div>
+        <div class="info-card">
+          <div class="info-row">
+            <div class="info-row-icon iico-blue"><i class="ti ti-user"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">ชื่อ-นามสกุล</div>
+              <div class="info-row-value" id="disp-name">—</div>
+              <div class="info-row-edit"><input type="text" id="edit-name" placeholder="ชื่อ-นามสกุล..."></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="copyVal('edit-name','disp-name')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-row-icon iico-grn"><i class="ti ti-phone"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">เบอร์โทรศัพท์</div>
+              <div class="info-row-value mono" id="disp-phone">—</div>
+              <div class="info-row-edit"><input type="tel" id="edit-phone" placeholder="0xx-xxx-xxxx"></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="copyVal('edit-phone','disp-phone')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-row-icon iico-grn"><i class="ti ti-phone-plus"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">เบอร์สำรอง</div>
+              <div class="info-row-value mono" id="disp-phone2">—</div>
+              <div class="info-row-edit"><input type="tel" id="edit-phone2" placeholder="0xx-xxx-xxxx"></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="copyVal('edit-phone2','disp-phone2')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-row-icon iico-amb"><i class="ti ti-mail"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">อีเมล</div>
+              <div class="info-row-value" id="disp-email">—</div>
+              <div class="info-row-edit"><input type="email" id="edit-email" placeholder="email@example.com"></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="copyVal('edit-email','disp-email')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="info-row" style="align-items:flex-start;padding-top:11px">
+            <div class="info-row-icon iico-blue" style="margin-top:1px"><i class="ti ti-map-pin"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">ที่อยู่</div>
+              <div class="info-row-value" id="disp-addr" style="white-space:pre-wrap;line-height:1.5">—</div>
+              <div class="info-row-edit"><textarea id="edit-addr" placeholder="บ้านเลขที่ ถนน แขวง เขต จังหวัด รหัสไปรษณีย์..."></textarea></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="copyVal('edit-addr','disp-addr')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">เอกสารราชการ</div>
+        <div class="info-card">
+          <div class="info-row">
+            <div class="info-row-icon iico-red"><i class="ti ti-id-badge-2"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">เลขบัตรประชาชน</div>
+              <div class="info-row-value mono masked" id="disp-idcard">— — —</div>
+              <div class="info-row-edit"><input type="text" id="edit-idcard" placeholder="1-xxxx-xxxxx-xx-x" maxlength="17"></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="toggleMask('idcard')" id="eye-idcard"><i class="ti ti-eye"></i></button>
+              <button class="info-act" onclick="copyVal('edit-idcard','disp-idcard')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-row-icon iico-gray"><i class="ti ti-calendar-event"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">วันหมดอายุบัตรประชาชน</div>
+              <div class="info-row-value" id="disp-idexp">—</div>
+              <div class="info-row-edit"><input type="text" id="edit-idexp" placeholder="วัน/เดือน/ปี พ.ศ."></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="copyVal('edit-idexp','disp-idexp')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-row-icon iico-amb"><i class="ti ti-plane"></i></div>
+            <div class="info-row-body">
+              <div class="info-row-label">เลขพาสปอร์ต</div>
+              <div class="info-row-value mono masked" id="disp-passport">— — —</div>
+              <div class="info-row-edit"><input type="text" id="edit-passport" placeholder="AA000000" maxlength="9"></div>
+            </div>
+            <div class="info-row-actions">
+              <button class="info-act" onclick="toggleMask('passport')" id="eye-passport"><i class="ti ti-eye"></i></button>
+              <button class="info-act" onclick="copyVal('edit-passport','disp-passport')"><i class="ti ti-copy"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">บัญชีธนาคาร & บัตรเครดิต</div>
+      </div>
+      <div class="bank-list" id="bank-list"></div>
+      <button class="add-bank-btn" onclick="openBankModal()">
+        <i class="ti ti-plus"></i> เพิ่มบัญชี / บัตร
+      </button>
+
+      <div style="height:8px"></div>
+
+      <div class="bank-modal-overlay" id="bank-modal-overlay" onclick="handleBankModalOverlay(event)">
+        <div class="bank-modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="bank-modal-title">เพิ่มบัญชี / บัตร</div>
+          <div class="form-group"><div class="form-label">ประเภท</div>
+            <select class="form-control" id="f-btype">
+              <option value="saving">บัญชีออมทรัพย์</option>
+              <option value="current">บัญชีกระแสรายวัน</option>
+              <option value="credit">บัตรเครดิต</option>
+            </select>
+          </div>
+          <div class="form-group"><div class="form-label">ชื่อธนาคาร / บัตร</div>
+            <input class="form-control" type="text" id="f-bname" placeholder="เช่น กสิกรไทย, ไทยพาณิชย์, KTC...">
+          </div>
+          <div class="form-group"><div class="form-label">เลขบัญชี / เลขบัตร</div>
+            <input class="form-control" type="text" id="f-bnum" placeholder="xxxx-xxxx-xxxx-xxxx">
+          </div>
+          <div class="form-group"><div class="form-label">ชื่อเจ้าของบัญชี (ไม่บังคับ)</div>
+            <input class="form-control" type="text" id="f-bholder" placeholder="ชื่อ-นามสกุล...">
+          </div>
+          <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeBankModal()">ยกเลิก</button>
+            <button class="btn-save" onclick="saveBankModal()">บันทึก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+    <div class="modal-sheet" id="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modal-title">เพิ่มรายการ</div>
+      <div id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+        <button class="btn-save" onclick="saveModal()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYNC MODAL -->
+  <div class="modal-overlay" id="sync-overlay" onclick="handleSyncOverlayClick(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">ซิงค์ข้อมูล</div>
+      <div class="sync-panel" style="margin:0 0 4px">
+        <div class="sync-head">
+          <i class="ti ti-database-export"></i>
+          <div class="sync-head-text">
+            <h3>ส่งออกข้อมูล</h3>
+            <p>บันทึกข้อมูลทั้งหมดเป็นไฟล์ JSON</p>
+          </div>
+        </div>
+        <div class="sync-actions">
+          <button class="sync-btn sync-btn-exp" onclick="exportData()">
+            <i class="ti ti-download"></i>
+            <div class="sync-btn-text">ดาวน์โหลดไฟล์ข้อมูล<span class="sync-btn-sub">นำไปใช้กับเครื่องอื่นหรือสำรองข้อมูล</span></div>
+          </button>
+        </div>
+      </div>
+      <div class="sync-panel" style="margin:8px 0 4px">
+        <div class="sync-head">
+          <i class="ti ti-database-import"></i>
+          <div class="sync-head-text">
+            <h3>นำเข้าข้อมูล</h3>
+            <p>โหลดข้อมูลจากไฟล์ JSON ที่เคยส่งออก</p>
+          </div>
+        </div>
+        <div class="sync-actions">
+          <button class="sync-btn sync-btn-imp" onclick="triggerImport()">
+            <i class="ti ti-upload"></i>
+            <div class="sync-btn-text">เลือกไฟล์ข้อมูล<span class="sync-btn-sub">ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด</span></div>
+          </button>
+        </div>
+        <div class="sync-info">
+          <i class="ti ti-info-circle"></i>
+          <span>ข้อมูลที่มีอยู่จะถูกแทนที่ด้วยข้อมูลจากไฟล์ที่นำเข้า กรุณาส่งออกสำรองก่อนนำเข้า</span>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:12px">
+        <button class="btn-cancel" style="flex:1" onclick="closeSyncModal()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="import-file-input" accept=".json" onchange="importData(event)">
+
+  <!-- DAY MODAL -->
+  <div class="day-modal-overlay" id="day-modal-overlay" onclick="handleDayOverlay(event)">
+    <div class="day-modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="day-modal-date" id="dm-date"></div>
+      <div class="day-modal-sub" id="dm-sub"></div>
+      <div class="day-existing" id="dm-existing"></div>
+      <div class="day-type-row">
+        <button class="day-type-btn" id="dmt-hol" onclick="selectDayType('holiday')"><i class="ti ti-building"></i><span>หยุดบริษัท</span></button>
+        <button class="day-type-btn" id="dmt-pm" onclick="selectDayType('pm')"><i class="ti ti-tool"></i><span>PM</span></button>
+        <button class="day-type-btn" id="dmt-note" onclick="selectDayType('note')"><i class="ti ti-notes"></i><span>บันทึก</span></button>
+      </div>
+      <div class="form-group" id="dm-label-group" style="display:none">
+        <div class="form-label" id="dm-label-hint">ชื่อรายการ</div>
+        <input class="form-control" type="text" id="dm-label-input" placeholder="ระบุชื่อ...">
+      </div>
+      <div class="modal-actions" id="dm-actions" style="display:none">
+        <button class="btn-cancel" onclick="closeDayModal()">ยกเลิก</button>
+        <button class="btn-save" onclick="saveDayModal()">บันทึก</button>
+      </div>
+      <button class="btn-cancel" id="dm-close-btn" onclick="closeDayModal()" style="width:100%;margin-top:6px">ปิด</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM MODAL (แทนการใช้ confirm() ดั้งเดิม) -->
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-box">
+      <i class="ti ti-alert-triangle confirm-icon"></i>
+      <div class="confirm-title" id="confirm-title">ยืนยัน</div>
+      <div class="confirm-msg" id="confirm-msg">คุณแน่ใจหรือไม่?</div>
+      <div class="confirm-actions">
+        <button class="confirm-btn confirm-btn-cancel" onclick="closeCustomConfirm()">ยกเลิก</button>
+        <button class="confirm-btn confirm-btn-danger" id="confirm-btn-yes">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const MONTHS_TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const SHORT_TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const CE_OFFSET=543;
+const BE_START=2569, BE_END=5000;
+
+let showSat=true, showSun=true;
+let curTab='cal', curUrlCat='all', curPwCat='all', curModalType='';
+
+// Custom Confirm Logic
+let customConfirmCallback = null;
+function showCustomConfirm(title, message, callback) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = message;
+  customConfirmCallback = callback;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeCustomConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  customConfirmCallback = null;
+}
+document.getElementById('confirm-btn-yes').addEventListener('click', () => {
+  if (customConfirmCallback) customConfirmCallback();
+  closeCustomConfirm();
+});
+
+// Fallback Clipboard Logic (สำหรับ iFrame/ไม่ใช้ HTTPS)
+function copyTextToClipboard(text, successMsg = 'คัดลอกแล้ว') {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopyTextToClipboard(text, successMsg));
+  } else {
+    fallbackCopyTextToClipboard(text, successMsg);
+  }
+}
+function fallbackCopyTextToClipboard(text, successMsg) {
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.style.top = "0";
+  textArea.style.left = "0";
+  textArea.style.position = "fixed";
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg);
+  } catch (err) {
+    showToast('คัดลอกไม่สำเร็จ');
+  }
+  document.body.removeChild(textArea);
+}
+
+function loadData(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch(e){return def;}}
+function saveData(key, val) {
+    try {
+        localStorage.setItem(key, JSON.stringify(val));
+        // ส่งต่อให้ Cloud DB ทำงานผ่านฟังก์ชันที่ถูกฝังไว้ใน module
+        if (window.syncToCloud) {
+            window.syncToCloud(key, val);
+        }
+    } catch (e) {
+        console.warn('localStorage error', e);
+    }
+}
+
+let isDark=loadData('mo_dark',false);
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.getElementById('theme-icon').className=isDark?'ti ti-sun':'ti ti-moon';
+}
+function toggleTheme(){
+  const btn=document.querySelector('[onclick="toggleTheme()"]');
+  btn.style.transform='scale(0.8) rotate(180deg)';
+  setTimeout(()=>{ btn.style.transform=''; isDark=!isDark; saveData('mo_dark',isDark); applyTheme(); },150);
+}
+applyTheme();
+
+function refreshCurrentPage(){
+  const btn=document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  calEntries=loadData('mo_cal',{holiday:[],pm:[],note:[]});
+  urlData=loadData('mo_urls',[]);
+  pwData=loadData('mo_pws',[]);
+  if(curTab==='cal'){buildYearSel();syncQButtons();renderQuarter();}
+  else if(curTab==='url')renderUrls();
+  else if(curTab==='pw')renderPws();
+  showToast('รีเฟรชแล้ว');
+  setTimeout(()=>btn.classList.remove('spinning'),700);
+}
+
+let calEntries=loadData('mo_cal',{holiday:[],pm:[],note:[]});
+let urlData=loadData('mo_urls',[]);
+let urlIdCounter=loadData('mo_uid',1);
+let pwData=loadData('mo_pws',[]);
+let pwIdCounter=loadData('mo_pid',1);
+let personalInfo=loadData('mo_personal',{name:'',phone:'',phone2:'',email:'',addr:'',idcard:'',idexp:'',passport:''});
+let bankData=loadData('mo_banks',[]);
+let bankIdCounter=loadData('mo_bid',1);
+
+const todayCE=new Date();
+const todayBE=todayCE.getFullYear()+CE_OFFSET;
+let curYear=loadData('mo_year',todayBE);
+if(curYear<BE_START||curYear>BE_END)curYear=todayBE;
+let curQ=(curYear===todayBE)?Math.floor(todayCE.getMonth()/3):0;
+
+function buildYearSel(){
+  const sel=document.getElementById('year-sel');sel.innerHTML='';
+  for(let y=BE_START;y<=BE_END;y++){
+    const o=document.createElement('option');o.value=y;o.textContent='พ.ศ. '+y;
+    if(y===curYear)o.selected=true;sel.appendChild(o);
+  }
+  document.getElementById('year-label').textContent='พ.ศ. '+curYear;
+}
+function syncQButtons(){document.querySelectorAll('.q-btn').forEach((b,i)=>b.classList.toggle('active',i===curQ));}
+function onYearChange(){
+  curYear=parseInt(document.getElementById('year-sel').value);
+  saveData('mo_year',curYear);
+  document.getElementById('year-label').textContent='พ.ศ. '+curYear;
+  curQ=(curYear===todayBE)?Math.floor(todayCE.getMonth()/3):0;
+  syncQButtons();renderQuarter();
+}
+function beToCE(beYear){return beYear-CE_OFFSET;}
+function getDays(y,m){return new Date(beToCE(y),m+1,0).getDate();}
+function getFirstDay(y,m){return new Date(beToCE(y),m,1).getDay();}
+function getMarkers(y,m,d){
+  return{hol:calEntries.holiday.some(e=>e.y===y&&e.m===m&&e.d===d),pm:calEntries.pm.some(e=>e.y===y&&e.m===m&&e.d===d),note:calEntries.note.some(e=>e.y===y&&e.m===m&&e.d===d)};
+}
+function renderQuarter(){
+  const startM=curQ*3;let html='';
+  for(let mi=0;mi<3;mi++){
+    const m=startM+mi;if(m>11)break;
+    const days=getDays(curYear,m),first=getFirstDay(curYear,m);
+    const holC=calEntries.holiday.filter(e=>e.y===curYear&&e.m===m).length;
+    const pmC=calEntries.pm.filter(e=>e.y===curYear&&e.m===m).length;
+    const noteC=calEntries.note.filter(e=>e.y===curYear&&e.m===m).length;
+    const badges=[holC?`<span class="mbadge mbadge-hol">${holC} หยุด</span>`:'',pmC?`<span class="mbadge mbadge-pm">${pmC} PM</span>`:'',noteC?`<span class="mbadge mbadge-note">${noteC} บันทึก</span>`:''].join('');
+    let dayHtml='';
+    for(let i=0;i<first;i++)dayHtml+=`<div class="day empty"></div>`;
+    for(let d=1;d<=days;d++){
+      const dow=(first+d-1)%7;const isSat=dow===6,isSun=dow===0;
+      const mk=getMarkers(curYear,m,d);
+      const isToday=todayCE.getFullYear()===beToCE(curYear)&&todayCE.getMonth()===m&&todayCE.getDate()===d;
+      let cls='day';
+      if(isToday)cls+=' d-today';
+      else if(mk.hol)cls+=' d-hol';
+      else if(mk.pm)cls+=' d-pm';
+      else if(mk.note)cls+=' d-note';
+      else if(isSat){cls+=' sat-day';if(showSat)cls+=' sat-bg';}
+      else if(isSun){cls+=' sun-day';if(showSun)cls+=' sun-bg';}
+      const dots=(!isToday&&(mk.hol||mk.pm||mk.note))?`<div class="dot-row">${mk.hol?'<div class="dot dot-hol"></div>':''}${mk.pm?'<div class="dot dot-pm"></div>':''}${mk.note?'<div class="dot dot-note"></div>':''}</div>`:'';
+      dayHtml+=`<div class="${cls}" onclick="openDayModal(${curYear},${m},${d})">${d}${dots}</div>`;
+    }
+    html+=`<div class="month-card"><div class="month-top"><div class="month-top-left">${MONTHS_TH[m]} พ.ศ.${curYear}</div><div class="month-badges">${badges||'<span style="font-size:10px;color:var(--c5)">ไม่มีรายการ</span>'}</div></div><div class="dow-row"><div class="dow-cell h-sun">อา</div><div class="dow-cell">จ</div><div class="dow-cell">อ</div><div class="dow-cell">พ</div><div class="dow-cell">พฤ</div><div class="dow-cell">ศ</div><div class="dow-cell h-sat">ส</div></div><div class="day-grid">${dayHtml}</div></div>`;
+  }
+  document.getElementById('months-wrap').innerHTML=html;renderEventList();
+}
+function renderEventList(){
+  const startM=curQ*3,endM=Math.min(startM+2,11);const all=[];
+  calEntries.holiday.filter(e=>e.y===curYear&&e.m>=startM&&e.m<=endM).forEach(e=>all.push({...e,type:'holiday'}));
+  calEntries.pm.filter(e=>e.y===curYear&&e.m>=startM&&e.m<=endM).forEach(e=>all.push({...e,type:'pm'}));
+  calEntries.note.filter(e=>e.y===curYear&&e.m>=startM&&e.m<=endM).forEach(e=>all.push({...e,type:'note'}));
+  all.sort((a,b)=>a.m!==b.m?a.m-b.m:a.d-b.d);
+  document.getElementById('event-total').textContent=all.length+' รายการ';
+  const ic={holiday:['ti-building','ei-hol'],pm:['ti-tool','ei-pm'],note:['ti-notes','ei-note']};
+  if(!all.length){document.getElementById('event-list').innerHTML=`<div class="empty-state"><i class="ti ti-calendar-off"></i><p>ไม่มีรายการในไตรมาสนี้</p></div>`;return;}
+  document.getElementById('event-list').innerHTML=all.map((e,i)=>`<div class="event-item" style="animation-delay:${i*40}ms"><div class="event-icon ${ic[e.type][1]}"><i class="ti ${ic[e.type][0]}"></i></div><div class="event-info"><div class="event-name">${e.label}</div><div class="event-date">${e.d} ${SHORT_TH[e.m]} พ.ศ.${e.y}</div></div><button class="event-del" onclick="deleteEntry('${e.type}',${e.y},${e.m},${e.d},'${e.label.replace(/'/g,"\\'")}')"><i class="ti ti-trash"></i></button></div>`).join('');
+}
+function deleteEntry(type,y,m,d,label){
+  const arr=calEntries[type];const idx=arr.findIndex(e=>e.y===y&&e.m===m&&e.d===d&&e.label===label);
+  if(idx>-1){arr.splice(idx,1);saveData('mo_cal',calEntries);renderQuarter();showToast('ลบรายการแล้ว');}
+}
+function setQ(q,el){curQ=q;document.querySelectorAll('.q-btn').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderQuarter();}
+function toggleOff(day){
+  if(day==='sat'){showSat=!showSat;document.getElementById('tog-sat').classList.toggle('on-sat',showSat);}
+  else{showSun=!showSun;document.getElementById('tog-sun').classList.toggle('on-sun',showSun);}
+  renderQuarter();
+}
+
+function renderUrls(){
+  const q=(document.getElementById('url-search').value||'').toLowerCase();
+  const filtered=urlData.filter(u=>(curUrlCat==='all'||u.cat===curUrlCat)&&(u.name.toLowerCase().includes(q)||u.url.toLowerCase().includes(q)));
+  document.getElementById('url-total').textContent=urlData.length+' ลิงค์';
+  const ico={imp:['ico-imp','ti-star','tag-imp','สำคัญ'],yt:['ico-yt','ti-brand-youtube','tag-yt','YouTube'],gen:['ico-gen','ti-link','tag-gen','ทั่วไป']};
+  if(!filtered.length){document.getElementById('url-list').innerHTML=`<div class="empty-state"><i class="ti ti-link-off"></i><p>ไม่พบลิงค์</p></div>`;return;}
+  document.getElementById('url-list').innerHTML=filtered.map((u,i)=>`<div class="url-card" style="animation-delay:${i*40}ms" onclick="openUrl('${u.url.replace(/'/g,"\\'")}')"><div class="url-ico ${ico[u.cat][0]}"><i class="ti ${ico[u.cat][1]}"></i></div><div class="url-info"><div class="url-name">${u.name}</div><div class="url-href">${u.url}</div></div><span class="url-tag ${ico[u.cat][2]}">${ico[u.cat][3]}</span><button class="url-del" onclick="event.stopPropagation();deleteUrl(${u.id})"><i class="ti ti-trash"></i></button></div>`).join('');
+}
+function openUrl(url){window.open(url,'_blank');}
+function filterUrl(cat,el){curUrlCat=cat;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderUrls();}
+function deleteUrl(id){const i=urlData.findIndex(u=>u.id===id);if(i>-1){urlData.splice(i,1);saveData('mo_urls',urlData);renderUrls();showToast('ลบลิงค์แล้ว');}}
+
+function renderPws(){
+  const filtered=pwData.filter(p=>curPwCat==='all'||p.cat===curPwCat);
+  const tagMap={personal:['ptag-per','ส่วนตัว'],company:['ptag-com','บริษัท'],family:['ptag-fam','ครอบครัว']};
+  if(!filtered.length){document.getElementById('pw-list').innerHTML=`<div class="empty-state"><i class="ti ti-key-off"></i><p>ไม่มีรหัสผ่าน</p></div>`;return;}
+  document.getElementById('pw-list').innerHTML=filtered.map((p,i)=>`<div class="pw-item" style="animation-delay:${i*40}ms"><div class="pw-top"><div><div class="pw-site">${p.site}</div><div class="pw-user">${p.user}</div></div><span class="pw-tag ${tagMap[p.cat][0]}">${tagMap[p.cat][1]}</span></div><div class="pw-bottom"><div class="pw-dots" id="dots-${p.id}">••••••••</div><div class="pw-reveal" id="reveal-${p.id}">${p.pass}</div><div class="pw-actions"><button class="pw-act" onclick="togglePw(${p.id})"><i class="ti ti-eye" id="eye-${p.id}"></i></button><button class="pw-act" onclick="copyPw('${p.pass.replace(/'/g,"\\'")}')"><i class="ti ti-copy"></i></button><button class="pw-act" onclick="deletePw(${p.id})"><i class="ti ti-trash"></i></button></div></div><div class="pw-bar"><div class="pw-fill str-${p.str}"></div></div></div>`).join('');
+}
+function togglePw(id){
+  const dots=document.getElementById('dots-'+id);const reveal=document.getElementById('reveal-'+id);const eye=document.getElementById('eye-'+id);
+  const showing=reveal.style.display==='block';reveal.style.display=showing?'none':'block';dots.style.display=showing?'block':'none';eye.className=showing?'ti ti-eye':'ti ti-eye-off';
+}
+function copyPw(pass){
+  copyTextToClipboard(pass, 'คัดลอกรหัสผ่านแล้ว');
+}
+function deletePw(id){const i=pwData.findIndex(p=>p.id===id);if(i>-1){pwData.splice(i,1);saveData('mo_pws',pwData);renderPws();showToast('ลบรหัสผ่านแล้ว');}}
+function filterPw(cat,el){curPwCat=cat;document.querySelectorAll('.pw-cat').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderPws();}
+
+let infoEditMode=false;
+const maskedFields={idcard:true,passport:true};
+
+function openInfoSheet(){
+  loadPersonalInfoToDisplay();
+  renderBanks();
+  document.getElementById('info-overlay').classList.add('open');
+}
+function closeInfoSheet(){
+  if(infoEditMode)saveInfoEdits();
+  document.getElementById('info-overlay').classList.remove('open');
+}
+function handleInfoOverlayClick(e){if(e.target===document.getElementById('info-overlay'))closeInfoSheet();}
+
+function loadPersonalInfoToDisplay(){
+  const fields=['name','phone','phone2','email','addr','idcard','idexp','passport'];
+  fields.forEach(f=>{
+    const dispEl=document.getElementById('disp-'+f);
+    const editEl=document.getElementById('edit-'+f);
+    const val=personalInfo[f]||'';
+    editEl.value=val;
+    if(f==='idcard'||f==='passport'){
+      dispEl.textContent=val?(maskedFields[f]?maskSensitive(val):val):'—';
+    } else {
+      dispEl.textContent=val||'—';
+    }
+  });
+}
+
+function maskSensitive(val){if(!val)return '—';return val.replace(/[0-9a-zA-Z]/g,'•');}
+
+function toggleMask(field){
+  maskedFields[field]=!maskedFields[field];
+  const val=personalInfo[field]||'';
+  const dispEl=document.getElementById('disp-'+field);
+  dispEl.textContent=val?(maskedFields[field]?maskSensitive(val):val):'—';
+  const eyeEl=document.getElementById('eye-'+field);
+  eyeEl.querySelector('i').className=maskedFields[field]?'ti ti-eye':'ti ti-eye-off';
+}
+
+function toggleInfoEdit(){
+  infoEditMode=!infoEditMode;
+  const btn=document.getElementById('info-edit-btn');
+  btn.textContent=infoEditMode?'บันทึก':'แก้ไข';
+  btn.classList.toggle('editing',infoEditMode);
+  document.querySelectorAll('.info-row-value').forEach(el=>el.style.display=infoEditMode?'none':'block');
+  document.querySelectorAll('.info-row-edit').forEach(el=>el.style.display=infoEditMode?'block':'none');
+  if(!infoEditMode){saveInfoEdits();loadPersonalInfoToDisplay();}
+}
+
+function saveInfoEdits(){
+  const fields=['name','phone','phone2','email','addr','idcard','idexp','passport'];
+  fields.forEach(f=>{personalInfo[f]=(document.getElementById('edit-'+f).value||'').trim();});
+  saveData('mo_personal',personalInfo);
+  showToast('บันทึกข้อมูลแล้ว');
+}
+
+function copyVal(editId, dispId){
+  const val=document.getElementById(editId)?document.getElementById(editId).value:document.getElementById(dispId).textContent;
+  const clean=val==='—'?'':val;
+  if(!clean){showToast('ไม่มีข้อมูลให้คัดลอก');return;}
+  copyTextToClipboard(clean, 'คัดลอกแล้ว');
+}
+
+function renderBanks(){
+  if(!bankData.length){
+    document.getElementById('bank-list').innerHTML=`<div class="empty-state" style="padding:20px"><i class="ti ti-building-bank"></i><p>ยังไม่มีบัญชีหรือบัตร</p></div>`;
+    return;
+  }
+  const typeMap={saving:['btype-saving','ออมทรัพย์','ti-piggy-bank'],credit:['btype-credit','เครดิต','ti-credit-card'],current:['btype-current','กระแสรายวัน','ti-building-bank']};
+  document.getElementById('bank-list').innerHTML=bankData.map((b,i)=>{
+    const t=typeMap[b.type]||typeMap.saving;
+    const masked=b.showNum?b.number:maskNumber(b.number);
+    return `<div class="bank-card" style="animation-delay:${i*50}ms">
+      <div class="bank-ico"><i class="ti ${t[2]}"></i></div>
+      <div class="bank-info">
+        <div class="bank-name">${b.bankName}</div>
+        <div class="bank-num">${masked}</div>
+        ${b.holder?`<div style="font-size:11px;color:var(--c5);margin-top:2px">${b.holder}</div>`:''}
+        <span class="bank-type ${t[0]}">${t[1]}</span>
+      </div>
+      <div class="bank-acts">
+        <button class="bank-act" onclick="toggleBankNum(${b.id})"><i class="ti ${b.showNum?'ti-eye-off':'ti-eye'}"></i></button>
+        <button class="bank-act" onclick="copyBankNum('${b.number.replace(/'/g,"\\'")}')"><i class="ti ti-copy"></i></button>
+        <button class="bank-act" onclick="deleteBank(${b.id})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function maskNumber(num){
+  if(!num)return '—';
+  const clean=num.replace(/[\s\-]/g,'');
+  if(clean.length<=4)return '••••';
+  return '•••• •••• •••• '+clean.slice(-4);
+}
+
+function toggleBankNum(id){const b=bankData.find(x=>x.id===id);if(!b)return;b.showNum=!b.showNum;saveData('mo_banks',bankData);renderBanks();}
+function copyBankNum(num){copyTextToClipboard(num, 'คัดลอกเลขบัญชีแล้ว');}
+function deleteBank(id){
+  showCustomConfirm('ลบบัญชี/บัตร', 'ต้องการลบบัญชีหรือบัตรนี้ออกจากระบบหรือไม่?', () => {
+    const i=bankData.findIndex(b=>b.id===id);
+    if(i>-1){bankData.splice(i,1);saveData('mo_banks',bankData);renderBanks();showToast('ลบแล้ว');}
+  });
+}
+
+function openBankModal(){
+  document.getElementById('f-btype').value='saving';
+  document.getElementById('f-bname').value='';
+  document.getElementById('f-bnum').value='';
+  document.getElementById('f-bholder').value='';
+  document.getElementById('bank-modal-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('f-bname').focus(),300);
+}
+function closeBankModal(){document.getElementById('bank-modal-overlay').classList.remove('open');}
+function handleBankModalOverlay(e){if(e.target===document.getElementById('bank-modal-overlay'))closeBankModal();}
+function saveBankModal(){
+  const btype=document.getElementById('f-btype').value;
+  const bankName=(document.getElementById('f-bname').value||'').trim();
+  const number=(document.getElementById('f-bnum').value||'').trim();
+  const holder=(document.getElementById('f-bholder').value||'').trim();
+  if(!bankName){showToast('กรุณาใส่ชื่อธนาคาร');return;}
+  if(!number){showToast('กรุณาใส่เลขบัญชี');return;}
+  bankData.push({id:bankIdCounter++,type:btype,bankName,number,holder,showNum:false});
+  saveData('mo_banks',bankData);saveData('mo_bid',bankIdCounter);
+  renderBanks();closeBankModal();showToast('เพิ่มบัญชีแล้ว');
+}
+
+let dmYear=0,dmMonth=0,dmDay=0,dmType='';
+const DOW_TH=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+function openDayModal(y,m,d){
+  dmYear=y;dmMonth=m;dmDay=d;dmType='';
+  const dow=new Date(beToCE(y),m,d).getDay();
+  document.getElementById('dm-date').textContent=`${d} ${MONTHS_TH[m]} พ.ศ.${y}`;
+  document.getElementById('dm-sub').textContent='วัน'+DOW_TH[dow];
+  const exList=[];
+  calEntries.holiday.filter(e=>e.y===y&&e.m===m&&e.d===d).forEach(e=>exList.push({type:'holiday',label:e.label,color:'var(--red)'}));
+  calEntries.pm.filter(e=>e.y===y&&e.m===m&&e.d===d).forEach(e=>exList.push({type:'pm',label:e.label,color:'var(--grn)'}));
+  calEntries.note.filter(e=>e.y===y&&e.m===m&&e.d===d).forEach(e=>exList.push({type:'note',label:e.label,color:'var(--amb)'}));
+  const exEl=document.getElementById('dm-existing');
+  if(exList.length){
+    exEl.innerHTML=exList.map(e=>`<div class="day-ex-item"><div class="day-ex-dot" style="background:${e.color}"></div><div class="day-ex-label">${e.label}</div><button class="day-ex-del" onclick="dmDeleteEntry('${e.type}','${e.label.replace(/'/g,"\\'")}')"><i class="ti ti-x"></i></button></div>`).join('');
+    exEl.style.display='flex';
+  } else {
+    exEl.innerHTML='';exEl.style.display='none';
+  }
+  ['hol','pm','note'].forEach(t=>document.getElementById('dmt-'+t).className='day-type-btn');
+  document.getElementById('dm-label-group').style.display='none';
+  document.getElementById('dm-actions').style.display='none';
+  document.getElementById('dm-close-btn').style.display='block';
+  document.getElementById('dm-label-input').value='';
+  document.getElementById('day-modal-overlay').classList.add('open');
+}
+
+function dmDeleteEntry(type,label){
+  const arr=calEntries[type];
+  const idx=arr.findIndex(e=>e.y===dmYear&&e.m===dmMonth&&e.d===dmDay&&e.label===label);
+  if(idx>-1){arr.splice(idx,1);saveData('mo_cal',calEntries);}
+  openDayModal(dmYear,dmMonth,dmDay);
+  renderQuarter();
+}
+
+function selectDayType(type){
+  dmType=type;
+  const map={holiday:'hol',pm:'pm',note:'note'};
+  const selMap={holiday:'sel-hol',pm:'sel-pm',note:'sel-note'};
+  ['hol','pm','note'].forEach(t=>document.getElementById('dmt-'+t).className='day-type-btn');
+  document.getElementById('dmt-'+map[type]).className='day-type-btn '+selMap[type];
+  const hints={holiday:'ชื่อวันหยุด / เหตุการณ์',pm:'ชื่องาน PM',note:'บันทึก'};
+  document.getElementById('dm-label-hint').textContent=hints[type];
+  document.getElementById('dm-label-group').style.display='block';
+  document.getElementById('dm-actions').style.display='flex';
+  document.getElementById('dm-close-btn').style.display='none';
+  setTimeout(()=>document.getElementById('dm-label-input').focus(),100);
+}
+
+function saveDayModal(){
+  const label=document.getElementById('dm-label-input').value.trim();
+  if(!label){showToast('กรุณาใส่ชื่อรายการ');return;}
+  calEntries[dmType].push({y:dmYear,m:dmMonth,d:dmDay,label});
+  saveData('mo_cal',calEntries);
+  renderQuarter();
+  closeDayModal();
+  showToast('เพิ่มรายการแล้ว');
+}
+
+function closeDayModal(){document.getElementById('day-modal-overlay').classList.remove('open');}
+function handleDayOverlay(e){if(e.target===document.getElementById('day-modal-overlay'))closeDayModal();}
+
+function switchTab(tab){
+  curTab=tab;
+  ['cal','url','pw'].forEach(t=>{
+    document.getElementById('page-'+t).classList.toggle('active',t===tab);
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+  });
+  const idx={cal:0,url:1,pw:2}[tab];
+  document.getElementById('tab-indicator').style.left=(idx*33.33)+'%';
+  if(tab==='url')renderUrls();
+  if(tab==='pw')renderPws();
+}
+
+function openModal(type){
+  curModalType=type;
+  const titles={holiday:'เพิ่มวันหยุดบริษัท',pm:'เพิ่มรายการ PM',note:'เพิ่มบันทึกทั่วไป',url:'เพิ่มลิงค์ URL',pw:'เพิ่มรหัสผ่าน'};
+  document.getElementById('modal-title').textContent=titles[type];
+  document.getElementById('modal-actions').style.display='flex';
+  
+  let body='';
+  if(type==='holiday'||type==='pm'||type==='note'){
+    const defaultY = curYear;
+    const defaultM = (todayCE.getFullYear() === beToCE(curYear)) ? todayCE.getMonth() : (curQ * 3);
+    const defaultD = (todayCE.getFullYear() === beToCE(curYear)) ? todayCE.getDate() : 1;
+
+    let yOpts='';
+    for(let y=BE_START;y<=BE_END;y++)yOpts+=`<option value="${y}"${y===defaultY?' selected':''}>${y}</option>`;
+    const mOpts=[0,1,2,3,4,5,6,7,8,9,10,11].map(m=>`<option value="${m}"${m===defaultM?' selected':''}>${MONTHS_TH[m]}</option>`).join('');
+    body=`<div class="form-group"><div class="form-label">ปี พ.ศ.</div><select class="form-control" id="f-year">${yOpts}</select></div>
+      <div class="form-group"><div class="form-label">เดือน</div><select class="form-control" id="f-month">${mOpts}</select></div>
+      <div class="form-group"><div class="form-label">วันที่</div><input class="form-control" type="number" id="f-day" value="${defaultD}" placeholder="เช่น 15" min="1" max="31"></div>
+      <div class="form-group"><div class="form-label">ชื่อรายการ</div><input class="form-control" type="text" id="f-label" placeholder="ระบุชื่อ..."></div>`;
+  } else if(type==='url'){
+    body=`<div class="form-group"><div class="form-label">ประเภท</div><select class="form-control" id="f-ucat"><option value="imp">สำคัญ</option><option value="yt">YouTube</option><option value="gen">ทั่วไป</option></select></div>
+      <div class="form-group"><div class="form-label">ชื่อลิงค์</div><input class="form-control" type="text" id="f-uname" placeholder="ชื่อที่จำง่าย..."></div>
+      <div class="form-group"><div class="form-label">URL</div><input class="form-control" type="url" id="f-uurl" placeholder="https://..."></div>`;
+  } else if(type==='pw'){
+    body=`<div class="form-group"><div class="form-label">หมวดหมู่</div><select class="form-control" id="f-pcat"><option value="personal">ส่วนตัว</option><option value="company">บริษัท</option><option value="family">ครอบครัว</option></select></div>
+      <div class="form-group"><div class="form-label">ชื่อบัญชี / เว็บไซต์</div><input class="form-control" type="text" id="f-psite" placeholder="เช่น Gmail, Facebook..."></div>
+      <div class="form-group"><div class="form-label">ชื่อผู้ใช้ / อีเมล</div><input class="form-control" type="text" id="f-puser" placeholder="username หรือ email..."></div>
+      <div class="form-group"><div class="form-label">รหัสผ่าน</div><input class="form-control" type="password" id="f-ppass" placeholder="รหัสผ่าน..."></div>`;
+  }
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(()=>{const f=document.querySelector('#modal-body input,#modal-body select');if(f)f.focus();},350);
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function handleOverlayClick(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+function saveModal(){
+  const type=curModalType;
+  if(type==='holiday'||type==='pm'||type==='note'){
+    const y=parseInt(document.getElementById('f-year').value);
+    const m=parseInt(document.getElementById('f-month').value);
+    const d=parseInt(document.getElementById('f-day').value);
+    const label=(document.getElementById('f-label').value||'').trim();
+    
+    // ตรวจสอบวันของเดือนให้ถูกต้อง
+    const maxDays = getDays(y, m);
+    if(!d||d<1||d>maxDays){showToast(`กรุณาระบุวันที่ (เดือนนี้มี ${maxDays} วัน)`);return;}
+    if(!label){showToast('กรุณาใส่ชื่อรายการ');return;}
+
+    calEntries[type].push({y,m,d,label});saveData('mo_cal',calEntries);renderQuarter();showToast('เพิ่มรายการแล้ว');
+  } else if(type==='url'){
+    const cat=document.getElementById('f-ucat').value;
+    const name=(document.getElementById('f-uname').value||'').trim();
+    const url=(document.getElementById('f-uurl').value||'').trim();
+    if(!name){showToast('กรุณาใส่ชื่อลิงค์');return;}
+    if(!url){showToast('กรุณาใส่ URL');return;}
+    urlData.push({id:urlIdCounter++,cat,name,url});
+    saveData('mo_urls',urlData);saveData('mo_uid',urlIdCounter);renderUrls();showToast('เพิ่มลิงค์แล้ว');
+  } else if(type==='pw'){
+    const cat=document.getElementById('f-pcat').value;
+    const site=(document.getElementById('f-psite').value||'').trim();
+    const user=(document.getElementById('f-puser').value||'').trim();
+    const pass=(document.getElementById('f-ppass').value||'').trim();
+    if(!site){showToast('กรุณาใส่ชื่อบัญชี');return;}
+    if(!pass){showToast('กรุณาใส่รหัสผ่าน');return;}
+    const str=pass.length>=12&&/[A-Z]/.test(pass)&&/[0-9]/.test(pass)&&/[^a-zA-Z0-9]/.test(pass)?'strong':pass.length>=8?'med':'weak';
+    pwData.push({id:pwIdCounter++,cat,site,user,pass,str});
+    saveData('mo_pws',pwData);saveData('mo_pid',pwIdCounter);renderPws();showToast('เพิ่มรหัสผ่านแล้ว');
+  }
+  closeModal();
+}
+
+function openSyncModal(){document.getElementById('sync-overlay').classList.add('open');}
+function closeSyncModal(){document.getElementById('sync-overlay').classList.remove('open');}
+function handleSyncOverlayClick(e){if(e.target===document.getElementById('sync-overlay'))closeSyncModal();}
+
+function exportData(){
+  const payload={version:2,exportedAt:new Date().toISOString(),cal:calEntries,urls:urlData,urlIdCounter,pws:pwData,pwIdCounter,personal:personalInfo,banks:bankData,bankIdCounter};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;const d=new Date();
+  a.download=`myorganizer_backup_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  a.click();URL.revokeObjectURL(url);showToast('ส่งออกข้อมูลแล้ว');closeSyncModal();
+}
+function triggerImport(){document.getElementById('import-file-input').value='';document.getElementById('import-file-input').click();}
+function importData(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.version||!data.cal){showToast('ไฟล์ไม่ถูกต้อง');return;}
+      
+      showCustomConfirm('นำเข้าข้อมูล', 'ข้อมูลปัจจุบันทั้งหมดจะถูกแทนที่ด้วยไฟล์นี้ ยืนยันหรือไม่?', () => {
+        calEntries=data.cal||{holiday:[],pm:[],note:[]};
+        urlData=data.urls||[];urlIdCounter=data.urlIdCounter||1;
+        pwData=data.pws||[];pwIdCounter=data.pwIdCounter||1;
+        personalInfo=data.personal||{name:'',phone:'',phone2:'',email:'',addr:'',idcard:'',idexp:'',passport:''};
+        bankData=data.banks||[];bankIdCounter=data.bankIdCounter||1;
+        
+        saveData('mo_cal',calEntries);saveData('mo_urls',urlData);saveData('mo_uid',urlIdCounter);
+        saveData('mo_pws',pwData);saveData('mo_pid',pwIdCounter);
+        saveData('mo_personal',personalInfo);saveData('mo_banks',bankData);saveData('mo_bid',bankIdCounter);
+        
+        renderQuarter();renderUrls();renderPws();
+        showToast('นำเข้าข้อมูลสำเร็จ');closeSyncModal();
+      });
+
+    }catch(err){showToast('เกิดข้อผิดพลาด: ไฟล์ไม่ถูกต้อง');}
+  };
+  reader.readAsText(file);
+}
+
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+buildYearSel();
+syncQButtons();
+renderQuarter();
+renderUrls();
+renderPws();
+</script>
+
+<!-- โค้ด Firebase อัปเดตใหม่ ให้ทำงานบนมาตรฐานความปลอดภัยสูงสุด (Private paths) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// ใช้ Environment Config ของระบบ หรือ Fallback กลับไปที่ Config เดิม
+const firebaseConfig = typeof __firebase_config !== 'undefined' 
+  ? JSON.parse(__firebase_config) 
+  : {apiKey:"AIzaSyBMqTgT6b3Uo3EkbErYt6YyItbfOiCF29U",authDomain:"mobiev3-7fb7c.firebaseapp.com",projectId:"mobiev3-7fb7c",storageBucket:"mobiev3-7fb7c.firebasestorage.app",messagingSenderId:"513207540015",appId:"1:513207540015:web:cc38c8b28b5b9b3de429da",measurementId:"G-WXL0RPQEC2"};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'my-organizer';
+
+let currentUser = null;
+
+const initAuth = async () => {
+  try {
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+  } catch(e) {
+    console.error("Auth error:", e);
+  }
+};
+
+initAuth();
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if(user) {
+    syncFromCloudToLocal();
+  }
+});
+
+// ฟังก์ชันสำหรับบันทึกไปที่ Firestore อัตโนมัติเวลาที่มีการเรียก `saveData` (ถูกฝังไว้ใน window)
+window.syncToCloud = async (key, val) => {
+  if (!currentUser) return;
+  // อนุญาตให้ Sync ไป Cloud เฉพาะข้อมูลที่ระบุ
+  const allowedKeys = ['mo_cal', 'mo_urls', 'mo_pws', 'mo_personal', 'mo_banks'];
+  if (!allowedKeys.includes(key)) return;
+
+  try {
+    const dataRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'storage', key);
+    await setDoc(dataRef, { 
+      list: val, 
+      lastUpdated: new Date().toISOString() 
+    });
+  } catch (error) {
+    console.error("Firebase Sync Error:", error);
+  }
+};
+
+async function syncFromCloudToLocal() {
+  if(!currentUser) return;
+  try {
+    const keysToSync = ['mo_cal', 'mo_urls', 'mo_pws', 'mo_personal', 'mo_banks'];
+    let hasUpdate = false;
+
+    for(let key of keysToSync) {
+      const dataRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'storage', key);
+      const docSnap = await getDoc(dataRef);
+      
+      if(docSnap.exists()) {
+        const cloudData = docSnap.data();
+        const localRaw = localStorage.getItem(key);
+        const localData = localRaw ? JSON.parse(localRaw) : null;
+        
+        if(JSON.stringify(localData) !== JSON.stringify(cloudData.list)) {
+          localStorage.setItem(key, JSON.stringify(cloudData.list));
+          hasUpdate = true;
+        }
+      }
+    }
+
+    if(hasUpdate) {
+      // โหลดตัวแปรใหม่จาก Local Storage หากมีการดึงข้อมูลลงมาสำเร็จ
+      if(typeof refreshCurrentPage === 'function') refreshCurrentPage();
+    }
+  } catch (error) {
+    console.error("Firebase Fetch Error:", error);
+  }
+}
+</script>
+</body>
+</html>
